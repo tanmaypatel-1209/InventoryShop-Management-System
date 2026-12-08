@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Owner Dashboard | InventoryShop Management System</title>
+  <link rel="stylesheet" href="./owner-dashboard.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">IS</div>
+        <div>
+          <h1>InventoryShop</h1>
+          <p class="brand-subtitle">Owner Dashboard</p>
+        </div>
+      </div>
+
+      <div class="owner-actions">
+        <div class="owner-meta" id="owner-meta">
+          <span class="owner-name" id="owner-name">Owner</span>
+          <span class="role-pill" id="owner-role">owner</span>
+        </div>
+        <button type="button" id="logout-btn" class="secondary-btn">
+          Sign Out
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="dashboard-main">
+    <div id="auth-warning" class="status-banner error" role="alert" hidden>
+      You are not signed in as an Owner. Please
+      <a href="./login.html">sign in on the login page</a> first.
+    </div>
+
+    <section class="dashboard-grid">
+      <section class="card form-card" aria-labelledby="add-cashier-heading">
+        <div class="card-header">
+          <h2 id="add-cashier-heading">Add New Cashier</h2>
+          <p class="card-subtitle">
+            Create a cashier account to grant point-of-sale access.
+          </p>
+        </div>
+
+        <div id="status-banner" class="status-banner" role="alert" hidden></div>
+
+        <form id="add-cashier-form" class="dashboard-form" novalidate>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="cashier-name">Full Name</label>
+              <input
+                id="cashier-name"
+                name="name"
+                type="text"
+                placeholder="e.g. Asha Verma"
+                autocomplete="name"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="cashier-email">Email</label>
+              <input
+                id="cashier-email"
+                name="email"
+                type="email"
+                placeholder="cashier@example.com"
+                autocomplete="off"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="cashier-password">Password</label>
+              <div class="password-wrapper">
+                <input
+                  id="cashier-password"
+                  name="password"
+                  type="password"
+                  placeholder="Create a password"
+                  autocomplete="new-password"
+                  required
+                />
+                <button
+                  type="button"
+                  id="toggle-password"
+                  class="toggle-password"
+                  aria-label="Show password"
+                  aria-pressed="false"
+                >
+                  Show
+                </button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="cashier-mobile">Mobile Number</label>
+              <input
+                id="cashier-mobile"
+                name="mobileNo"
+                type="tel"
+                placeholder="e.g. 9876543210"
+                autocomplete="tel"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="cashier-role">Role</label>
+              <select id="cashier-role" name="role">
+                <option value="cashier" selected>Cashier</option>
+                <option value="owner">Owner</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="cashier-joindate">Join Date</label>
+              <input
+                id="cashier-joindate"
+                name="Joindate"
+                type="date"
+              />
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="reset" id="reset-btn" class="secondary-btn">
+              Clear
+            </button>
+            <button type="submit" id="submit-btn" class="submit-btn">
+              Add Cashier
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <aside class="side-column">
+        <section class="card" aria-labelledby="owner-profile-heading">
+          <div class="card-header">
+            <h2 id="owner-profile-heading">Signed-in Owner</h2>
+            <p class="card-subtitle">Active session details</p>
+          </div>
+
+          <dl class="detail-list">
+            <div>
+              <dt>Name</dt>
+              <dd id="profile-name">-</dd>
+            </div>
+            <div>
+              <dt>Email</dt>
+              <dd id="profile-email">-</dd>
+            </div>
+            <div>
+              <dt>Role</dt>
+              <dd id="profile-role">-</dd>
+            </div>
+            <div>
+              <dt>Mobile</dt>
+              <dd id="profile-mobile">-</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="card" aria-labelledby="recent-cashiers-heading">
+          <div class="card-header row-header">
+            <div>
+              <h2 id="recent-cashiers-heading">Added This Session</h2>
+              <p class="card-subtitle">Cashiers submitted from this dashboard</p>
+            </div>
+            <span class="count-badge" id="cashier-count">0</span>
+          </div>
+
+          <p id="empty-cashiers" class="empty-state">
+            No cashiers added yet in this session.
+          </p>
+
+          <ul id="cashier-list" class="cashier-list" hidden></ul>
+        </section>
+      </aside>
+    </section>
+  </main>
+
+  <script src="./owner-dashboard.js"></script>
+</body>
+</html>

@@ -4,9 +4,12 @@ const encrypt = (key,value)=>{
 }
 const decrypt = (token)=>{
     try{
-        jwt.verify(token,process.env.JWT_SECRET)
-        return true
+        
+        return jwt.verify(token,process.env.JWT_SECRET);
     }
     catch(err){return false}
+}
+const decode = (token)=>{
+    return jwt.verify(token,process.env.JWT_SECRET);
 }
 module.exports = {encrypt,decrypt};

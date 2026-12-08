@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login | InventoryShop Management System</title>
+  <link rel="stylesheet" href="./login.css" />
+</head>
+<body>
+  <main class="auth-page">
+    <section class="auth-card" aria-labelledby="login-heading">
+      <header class="auth-header">
+        <div class="brand-badge" aria-hidden="true">IS</div>
+        <h1 id="login-heading">InventoryShop</h1>
+        <p class="subtitle">Sign in to your account</p>
+      </header>
+
+      <div id="status-banner" class="status-banner" role="alert" hidden></div>
+
+      <form id="login-form" class="auth-form" novalidate>
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            autocomplete="email"
+            placeholder="you@example.com"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <div class="password-wrapper">
+            <input
+              id="password"
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              placeholder="Enter your password"
+              required
+            />
+            <button
+              type="button"
+              id="toggle-password"
+              class="toggle-password"
+              aria-label="Show password"
+              aria-pressed="false"
+            >
+              Show
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" id="submit-btn" class="submit-btn">
+          Sign In
+        </button>
+      </form>
+
+      <section id="user-summary" class="user-summary" aria-live="polite" hidden>
+        <h2>Signed-in User</h2>
+        <dl class="user-details">
+          <div>
+            <dt>Name</dt>
+            <dd id="user-name">-</dd>
+          </div>
+          <div>
+            <dt>Email</dt>
+            <dd id="user-email">-</dd>
+          </div>
+          <div>
+            <dt>Role</dt>
+            <dd id="user-role">-</dd>
+          </div>
+          <div>
+            <dt>Mobile</dt>
+            <dd id="user-mobile">-</dd>
+          </div>
+        </dl>
+      </section>
+    </section>
+  </main>
+
+  <script src="./login.js"></script>
+</body>
+</html>

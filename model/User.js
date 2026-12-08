@@ -14,10 +14,9 @@ const userSchema  = new mongo.Schema({
         required: true
     },
     role: {
-        type: String,
-        default: {
-            enum: ['cashier', 'owner']
-        }
+    type: String,
+    enum: ['cashier', 'owner'],
+    default: 'cashier'
     },
     mobileNo: {
         type: String,
