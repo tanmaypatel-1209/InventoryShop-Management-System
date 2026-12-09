@@ -20,6 +20,7 @@ app.use("/Login",require("./controller/Login"));
 app.use(require("./middleware/auth"));
 app.use(require("./middleware/authorization"));
 app.use("/cashier",require("./controller/CashierManager"));
+app.use("/product",require("./controller/ProductManager"));
 DB().then(()=>{
     app.listen(5000,()=>{
     console.log(`http://localhost:${process.env.PORT}`);

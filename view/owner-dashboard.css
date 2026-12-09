@@ -218,10 +218,12 @@ body {
 }
 
 .form-group input,
-.form-group select {
+.form-group select,
+.form-group textarea {
   width: 100%;
   padding: 0.68rem 0.8rem;
   font-size: 0.95rem;
+  font-family: inherit;
   color: var(--text);
   background: #ffffff;
   border: 1px solid var(--border);
@@ -230,7 +232,8 @@ body {
 }
 
 .form-group input:focus,
-.form-group select:focus {
+.form-group select:focus,
+.form-group textarea:focus {
   outline: none;
   border-color: var(--primary);
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
@@ -395,7 +398,99 @@ body {
   }
 
   .submit-btn,
-  .secondary-btn {
+  .secondary-btn,
+  .danger-btn {
     width: 100%;
   }
+}
+
+.product-section {
+  margin-top: 1.5rem;
+}
+
+.product-actions {
+  flex-wrap: wrap;
+}
+
+.danger-btn {
+  padding: 0.7rem 1.15rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--error-border);
+  background: var(--error-bg);
+  color: var(--error-text);
+  transition: background-color 0.15s ease, opacity 0.15s ease;
+}
+
+.danger-btn:hover:not(:disabled) {
+  background: #fee2e2;
+}
+
+.danger-btn:disabled,
+.secondary-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.image-preview-wrapper[hidden] {
+  display: none;
+}
+
+.image-preview-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--divider);
+  border-radius: 8px;
+  background: #f8fafc;
+}
+
+.image-preview {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.image-preview-label {
+  font-size: 0.8125rem;
+  color: var(--muted);
+  word-break: break-word;
+}
+
+.product-item {
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.product-item:hover {
+  border-color: var(--primary);
+  background: #eff6ff;
+}
+
+.product-item-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.product-thumb {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.product-item-info {
+  min-width: 0;
+  flex: 1;
+  display: grid;
+  gap: 0.2rem;
 }
