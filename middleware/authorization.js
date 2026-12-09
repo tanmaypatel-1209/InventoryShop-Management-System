@@ -6,6 +6,8 @@ const O = "owner"
 function hasRole(url,role){
     if(url.startsWith("/cashier")){
         return role==O;
+    }else if(url.startsWith("/product")){
+        return role==O;
     }
     return false;
 
