@@ -181,6 +181,7 @@ const CLOUDINARY_UPLOAD_PRESET = "ShopManagement";
 const ADD_PRODUCT_ENDPOINT = `${API_BASE_URL}/product/add`;
 const UPDATE_PRODUCT_ENDPOINT = `${API_BASE_URL}/product/update`;
 const DELETE_PRODUCT_ENDPOINT = `${API_BASE_URL}/product/delete`;
+const FILTER_PRODUCTS_ENDPOINT = `${API_BASE_URL}/product/filter`;
 
 const productForm = document.getElementById("product-form");
 const productIdInput = document.getElementById("product-id");
@@ -294,6 +295,61 @@ function populateProductForm(product) {
   }
 }
 
+function createProductListItem(
+  product,
+  { showDescription = false, onSelect = populateProductForm } = {}
+) {
+  const item = document.createElement("li");
+  item.className = "cashier-item product-item";
+  item.title = "Click to load product into form";
+
+  const row = document.createElement("div");
+  row.className = "product-item-row";
+
+  if (product.imageUrl) {
+    const thumb = document.createElement("img");
+    thumb.className = "product-thumb";
+    thumb.src = product.imageUrl;
+    thumb.alt = product.name;
+    row.append(thumb);
+  }
+
+  const info = document.createElement("div");
+  info.className = "product-item-info";
+
+  const top = document.createElement("div");
+  top.className = "cashier-item-top";
+
+  const nameEl = document.createElement("span");
+  nameEl.className = "cashier-item-name";
+  nameEl.textContent = product.name;
+
+  const idEl = document.createElement("span");
+  idEl.className = "role-pill";
+  idEl.textContent = `#${product.product_id}`;
+
+  top.append(nameEl, idEl);
+
+  const metaEl = document.createElement("div");
+  metaEl.className = "cashier-item-meta";
+  metaEl.textContent = `${product.category} · Price: ${product.price} · Qty: ${product.quantity}`;
+
+  info.append(top, metaEl);
+
+  if (showDescription && product.description) {
+    const descEl = document.createElement("div");
+    descEl.className = "filter-result-desc";
+    descEl.textContent = product.description;
+    info.append(descEl);
+  }
+
+  row.append(info);
+  item.append(row);
+
+  item.addEventListener("click", () => onSelect(product));
+  return item;
+}
+
 function renderProductList() {
   productCountEl.textContent = String(sessionProducts.length);
 
@@ -309,47 +365,7 @@ function renderProductList() {
   productListEl.innerHTML = "";
 
   for (const product of sessionProducts) {
-    const item = document.createElement("li");
-    item.className = "cashier-item product-item";
-    item.title = "Click to load product into form";
-
-    const row = document.createElement("div");
-    row.className = "product-item-row";
-
-    if (product.imageUrl) {
-      const thumb = document.createElement("img");
-      thumb.className = "product-thumb";
-      thumb.src = product.imageUrl;
-      thumb.alt = product.name;
-      row.append(thumb);
-    }
-
-    const info = document.createElement("div");
-    info.className = "product-item-info";
-
-    const top = document.createElement("div");
-    top.className = "cashier-item-top";
-
-    const nameEl = document.createElement("span");
-    nameEl.className = "cashier-item-name";
-    nameEl.textContent = product.name;
-
-    const idEl = document.createElement("span");
-    idEl.className = "role-pill";
-    idEl.textContent = `#${product.product_id}`;
-
-    top.append(nameEl, idEl);
-
-    const metaEl = document.createElement("div");
-    metaEl.className = "cashier-item-meta";
-    metaEl.textContent = `${product.category} · Price: ${product.price} · Qty: ${product.quantity}`;
-
-    info.append(top, metaEl);
-    row.append(info);
-    item.append(row);
-
-    item.addEventListener("click", () => populateProductForm(product));
-    productListEl.append(item);
+    productListEl.append(createProductListItem(product));
   }
 }
 
@@ -634,3 +650,169 @@ productDeleteBtn.addEventListener("click", async () => {
 });
 
 renderProductList();
+
+// --- Product Filter (/product/filter) ---
+
+const filterForm = document.getElementById("filter-product-form");
+const filterProductIdInput = document.getElementById("filter-product-id");
+const filterNameInput = document.getElementById("filter-product-name");
+const filterCategoryInput = document.getElementById("filter-product-category");
+const filterMinPriceInput = document.getElementById("filter-min-price");
+const filterMaxPriceInput = document.getElementById("filter-max-price");
+const filterMinQuantityInput = document.getElementById("filter-min-quantity");
+const filterMaxQuantityInput = document.getElementById("filter-max-quantity");
+const filterSubmitBtn = document.getElementById("filter-submit-btn");
+const filterStatusBanner = document.getElementById("filter-status-banner");
+const filterResultCountEl = document.getElementById("filter-result-count");
+const emptyFilterResultsEl = document.getElementById("empty-filter-results");
+const filterResultsListEl = document.getElementById("filter-results-list");
+
+const DEFAULT_EMPTY_FILTER_MSG =
+  "Run a filter to view matching products. Click any result to load it into Manage Products.";
+
+function showFilterStatus(type, message) {
+  filterStatusBanner.textContent = message;
+  filterStatusBanner.className = `status-banner ${type}`;
+  filterStatusBanner.hidden = false;
+}
+
+function clearFilterStatus() {
+  filterStatusBanner.textContent = "";
+  filterStatusBanner.className = "status-banner";
+  filterStatusBanner.hidden = true;
+}
+
+function setFilterLoading(isLoading) {
+  filterSubmitBtn.disabled = isLoading;
+  filterSubmitBtn.textContent = isLoading ? "Filtering..." : "Filter Products";
+}
+
+function renderFilterResults(products, emptyMessage = DEFAULT_EMPTY_FILTER_MSG) {
+  const list = Array.isArray(products) ? products : [];
+  filterResultCountEl.textContent = String(list.length);
+
+  if (list.length === 0) {
+    emptyFilterResultsEl.textContent = emptyMessage;
+    emptyFilterResultsEl.hidden = false;
+    filterResultsListEl.hidden = true;
+    filterResultsListEl.innerHTML = "";
+    return;
+  }
+
+  emptyFilterResultsEl.hidden = true;
+  filterResultsListEl.hidden = false;
+  filterResultsListEl.innerHTML = "";
+
+  for (const product of list) {
+    const item = createProductListItem(product, {
+      showDescription: true,
+      onSelect: (selected) => {
+        populateProductForm(selected);
+        productForm.scrollIntoView({ behavior: "smooth", block: "start" });
+      },
+    });
+    filterResultsListEl.append(item);
+  }
+}
+
+filterForm.addEventListener("reset", () => {
+  clearFilterStatus();
+  renderFilterResults([], DEFAULT_EMPTY_FILTER_MSG);
+});
+
+filterForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  clearFilterStatus();
+
+  const rawParams = {
+    product_id: filterProductIdInput.value.trim(),
+    name: filterNameInput.value.trim(),
+    category: filterCategoryInput.value.trim(),
+    minPrice: filterMinPriceInput.value.trim(),
+    maxPrice: filterMaxPriceInput.value.trim(),
+    minQuantity: filterMinQuantityInput.value.trim(),
+    maxQuantity: filterMaxQuantityInput.value.trim(),
+  };
+
+  if (
+    rawParams.minPrice !== "" &&
+    rawParams.maxPrice !== "" &&
+    Number(rawParams.minPrice) > Number(rawParams.maxPrice)
+  ) {
+    showFilterStatus("error", "Min Price cannot be greater than Max Price.");
+    return;
+  }
+
+  if (
+    rawParams.minQuantity !== "" &&
+    rawParams.maxQuantity !== "" &&
+    Number(rawParams.minQuantity) > Number(rawParams.maxQuantity)
+  ) {
+    showFilterStatus(
+      "error",
+      "Min Quantity cannot be greater than Max Quantity."
+    );
+    return;
+  }
+
+  const searchParams = new URLSearchParams();
+  for (const [key, value] of Object.entries(rawParams)) {
+    if (value !== "") {
+      searchParams.set(key, value);
+    }
+  }
+
+  const queryString = searchParams.toString();
+  const requestUrl = queryString
+    ? `${FILTER_PRODUCTS_ENDPOINT}?${queryString}`
+    : FILTER_PRODUCTS_ENDPOINT;
+
+  setFilterLoading(true);
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 10000);
+
+  try {
+    const response = await fetch(requestUrl, {
+      method: "GET",
+      credentials: "include",
+      signal: controller.signal,
+    });
+
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || data.success !== true) {
+      renderFilterResults([], DEFAULT_EMPTY_FILTER_MSG);
+      showFilterStatus(
+        "error",
+        data.reason || data.message || "Failed to filter products."
+      );
+      return;
+    }
+
+    const products = Array.isArray(data.products) ? data.products : [];
+    if (products.length === 0) {
+      renderFilterResults([], data.reason || "No products matched your filter.");
+      return;
+    }
+
+    renderFilterResults(products);
+    showFilterStatus(
+      "success",
+      `Found ${data.count ?? products.length} product(s).`
+    );
+  } catch (error) {
+    if (error.name === "AbortError") {
+      showFilterStatus(
+        "error",
+        "Request timed out waiting for a server response. Check the backend server and database."
+      );
+    } else {
+      showFilterStatus(
+        "error",
+        "Unable to reach the server. Make sure the backend is running on http://localhost:5000."
+      );
+    }
+  } finally {
+    clearTimeout(timeoutId);
+    setFilterLoading(false);
+  }
+});

@@ -324,6 +324,117 @@
         </section>
       </aside>
     </section>
+
+    <section class="card filter-section" aria-labelledby="filter-products-heading">
+      <div class="card-header row-header">
+        <div>
+          <h2 id="filter-products-heading">Search &amp; Filter Products</h2>
+          <p class="card-subtitle">
+            Filter inventory by ID, name, category, price range, or quantity range. Leave all fields empty to list all products.
+          </p>
+        </div>
+        <span class="count-badge" id="filter-result-count">0</span>
+      </div>
+
+      <div id="filter-status-banner" class="status-banner" role="alert" hidden></div>
+
+      <form id="filter-product-form" class="dashboard-form" novalidate>
+        <div class="filter-grid">
+          <div class="form-group">
+            <label for="filter-product-id">Product ID</label>
+            <input
+              id="filter-product-id"
+              name="product_id"
+              type="number"
+              min="1"
+              placeholder="e.g. 101"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="filter-product-name">Product Name</label>
+            <input
+              id="filter-product-name"
+              name="name"
+              type="text"
+              placeholder="e.g. Mouse"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="filter-product-category">Category</label>
+            <input
+              id="filter-product-category"
+              name="category"
+              type="text"
+              placeholder="Exact category, e.g. Electronics"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="filter-min-price">Min Price</label>
+            <input
+              id="filter-min-price"
+              name="minPrice"
+              type="number"
+              min="0"
+              step="0.01"
+              placeholder="e.g. 100"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="filter-max-price">Max Price</label>
+            <input
+              id="filter-max-price"
+              name="maxPrice"
+              type="number"
+              min="0"
+              step="0.01"
+              placeholder="e.g. 1000"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="filter-min-quantity">Min Quantity</label>
+            <input
+              id="filter-min-quantity"
+              name="minQuantity"
+              type="number"
+              min="0"
+              placeholder="e.g. 5"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="filter-max-quantity">Max Quantity</label>
+            <input
+              id="filter-max-quantity"
+              name="maxQuantity"
+              type="number"
+              min="0"
+              placeholder="e.g. 100"
+            />
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="reset" id="filter-reset-btn" class="secondary-btn">
+            Clear Filters
+          </button>
+          <button type="submit" id="filter-submit-btn" class="submit-btn">
+            Filter Products
+          </button>
+        </div>
+      </form>
+
+      <div class="filter-results-container">
+        <p id="empty-filter-results" class="empty-state">
+          Run a filter to view matching products. Click any result to load it into Manage Products.
+        </p>
+        <ul id="filter-results-list" class="filter-results-list" hidden></ul>
+      </div>
+    </section>
   </main>
 
   <script src="./owner-dashboard.js"></script>
