@@ -17,7 +17,7 @@ app.use((req,res,next)=>{
     if(hasRole(req.url,role)){
         return next();
     }
-    res.json({
+    return res.json({
         success:false,
         reason:"Unauthorized"
     })
