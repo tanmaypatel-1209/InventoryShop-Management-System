@@ -136,4 +136,25 @@ app.get("/filter", async (req, res) => {
         });
     }
 })
+app.get("/display",async(req,res)=>{
+    try{
+        const limit=3;
+        const page=Math.max(1,Number(req.query.page)||1);
+        const products=await Product.find().sort({product_id:1}).skip((page-1)*limit).limit(limit);
+        const totalProducts=await Product.countDocuments();
+        res.json({
+            success:true,
+            count:products.length,
+            totalProducts,
+            hasMore:products.length<totalProducts,
+            products
+        });
+    }
+    catch(err){
+        res.status(500).json({
+            success:false,
+            reason: "Server Error"
+        });
+    }
+})
 module.exports = app;

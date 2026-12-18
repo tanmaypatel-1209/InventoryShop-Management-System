@@ -181,6 +181,7 @@ const CLOUDINARY_UPLOAD_PRESET = "ShopManagement";
 const ADD_PRODUCT_ENDPOINT = `${API_BASE_URL}/product/add`;
 const UPDATE_PRODUCT_ENDPOINT = `${API_BASE_URL}/product/update`;
 const DELETE_PRODUCT_ENDPOINT = `${API_BASE_URL}/product/delete`;
+const DISPLAY_PRODUCTS_ENDPOINT = `${API_BASE_URL}/product/display`;
 const FILTER_PRODUCTS_ENDPOINT = `${API_BASE_URL}/product/filter`;
 
 const productForm = document.getElementById("product-form");
@@ -651,7 +652,12 @@ productDeleteBtn.addEventListener("click", async () => {
 
 renderProductList();
 
-// --- Product Filter (/product/filter) ---
+// --- Product Display (/product/display) & Filter (/product/filter) ---
+
+const displayItemsBtn = document.getElementById("display-items-btn");
+const toggleFilterBtn = document.getElementById("toggle-filter-btn");
+const filterPanel = document.getElementById("filter-panel");
+const paginationWrapper = document.getElementById("view-more-wrapper");
 
 const filterForm = document.getElementById("filter-product-form");
 const filterProductIdInput = document.getElementById("filter-product-id");
@@ -667,8 +673,37 @@ const filterResultCountEl = document.getElementById("filter-result-count");
 const emptyFilterResultsEl = document.getElementById("empty-filter-results");
 const filterResultsListEl = document.getElementById("filter-results-list");
 
+const DISPLAY_PAGE_SIZE = 5;
+let currentPage = 1;
+let currentHasMore = false;
+
 const DEFAULT_EMPTY_FILTER_MSG =
-  "Run a filter to view matching products. Click any result to load it into Manage Products.";
+  'No products to display. Click "Display Items" to reload or use "Apply Filter" to search.';
+
+// Build Previous / Next pagination controls inside existing wrapper in owner-dashboard.js
+paginationWrapper.style.gap = "0.75rem";
+paginationWrapper.style.alignItems = "center";
+paginationWrapper.innerHTML = "";
+
+const prevPageBtn = document.createElement("button");
+prevPageBtn.type = "button";
+prevPageBtn.id = "prev-page-btn";
+prevPageBtn.className = "secondary-btn";
+prevPageBtn.textContent = "Previous";
+
+const pageIndicatorEl = document.createElement("span");
+pageIndicatorEl.id = "page-indicator";
+pageIndicatorEl.className = "card-subtitle";
+pageIndicatorEl.style.margin = "0";
+pageIndicatorEl.textContent = "Page 1";
+
+const nextPageBtn = document.createElement("button");
+nextPageBtn.type = "button";
+nextPageBtn.id = "next-page-btn";
+nextPageBtn.className = "secondary-btn";
+nextPageBtn.textContent = "Next";
+
+paginationWrapper.append(prevPageBtn, pageIndicatorEl, nextPageBtn);
 
 function showFilterStatus(type, message) {
   filterStatusBanner.textContent = message;
@@ -684,12 +719,44 @@ function clearFilterStatus() {
 
 function setFilterLoading(isLoading) {
   filterSubmitBtn.disabled = isLoading;
+  displayItemsBtn.disabled = isLoading;
   filterSubmitBtn.textContent = isLoading ? "Filtering..." : "Filter Products";
 }
 
-function renderFilterResults(products, emptyMessage = DEFAULT_EMPTY_FILTER_MSG) {
+function setDisplayLoading(isLoading) {
+  displayItemsBtn.disabled = isLoading;
+  filterSubmitBtn.disabled = isLoading;
+  displayItemsBtn.textContent = isLoading ? "Loading..." : "Display Items";
+
+  if (isLoading) {
+    prevPageBtn.disabled = true;
+    nextPageBtn.disabled = true;
+    showFilterStatus("success", "Loading products...");
+  } else {
+    prevPageBtn.disabled = currentPage <= 1;
+    nextPageBtn.disabled = !currentHasMore;
+  }
+}
+
+function updatePaginationControls(page, totalPages, hasMore) {
+  currentPage = page;
+  currentHasMore = Boolean(hasMore);
+  pageIndicatorEl.textContent = totalPages
+    ? `Page ${currentPage} of ${totalPages}`
+    : `Page ${currentPage}`;
+  prevPageBtn.disabled = currentPage <= 1;
+  nextPageBtn.disabled = !currentHasMore;
+  paginationWrapper.hidden = false;
+}
+
+function renderFilterResults(
+  products,
+  emptyMessage = DEFAULT_EMPTY_FILTER_MSG,
+  countLabel = null
+) {
   const list = Array.isArray(products) ? products : [];
-  filterResultCountEl.textContent = String(list.length);
+  filterResultCountEl.textContent =
+    countLabel !== null ? countLabel : String(list.length);
 
   if (list.length === 0) {
     emptyFilterResultsEl.textContent = emptyMessage;
@@ -715,14 +782,126 @@ function renderFilterResults(products, emptyMessage = DEFAULT_EMPTY_FILTER_MSG) 
   }
 }
 
+async function fetchDisplayProducts(page = 1) {
+  const targetPage = Math.max(1, Number(page) || 1);
+  clearFilterStatus();
+  setDisplayLoading(true);
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 10000);
+
+  try {
+    const response = await fetch(
+      `${DISPLAY_PRODUCTS_ENDPOINT}?page=${encodeURIComponent(targetPage)}`,
+      {
+        method: "GET",
+        credentials: "include",
+        signal: controller.signal,
+      }
+    );
+
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || data.success !== true) {
+      paginationWrapper.hidden = true;
+      currentHasMore = false;
+      renderFilterResults([], DEFAULT_EMPTY_FILTER_MSG);
+      showFilterStatus(
+        "error",
+        data.reason || data.message || "Failed to load products."
+      );
+      return;
+    }
+
+    const products = Array.isArray(data.products)
+      ? data.products.slice(0, DISPLAY_PAGE_SIZE)
+      : [];
+    const totalProducts = data.totalProducts ?? products.length;
+    const resolvedPage = Number(data.currentPage) || targetPage;
+    const totalPages =
+      Number(data.totalPages) ||
+      Math.max(1, Math.ceil(totalProducts / DISPLAY_PAGE_SIZE));
+    const hasMore = Boolean(data.hasMore);
+
+    if (products.length === 0) {
+      currentPage = resolvedPage;
+      currentHasMore = false;
+      if (resolvedPage === 1) {
+        paginationWrapper.hidden = true;
+        renderFilterResults([], "No products available in inventory.");
+      } else {
+        updatePaginationControls(resolvedPage, totalPages, false);
+        renderFilterResults([], "No more products on this page.");
+      }
+      clearFilterStatus();
+      return;
+    }
+
+    renderFilterResults(
+      products,
+      DEFAULT_EMPTY_FILTER_MSG,
+      `${products.length}/${totalProducts}`
+    );
+    updatePaginationControls(resolvedPage, totalPages, hasMore);
+    showFilterStatus(
+      "success",
+      `Showing ${data.count ?? products.length} of ${totalProducts} product(s) (Page ${resolvedPage} of ${totalPages}).`
+    );
+  } catch (error) {
+    paginationWrapper.hidden = true;
+    currentHasMore = false;
+    if (error.name === "AbortError") {
+      showFilterStatus(
+        "error",
+        "Request timed out waiting for a server response. Check the backend server and database."
+      );
+    } else {
+      showFilterStatus(
+        "error",
+        "Unable to reach the server. Make sure the backend is running on http://localhost:5000."
+      );
+    }
+  } finally {
+    clearTimeout(timeoutId);
+    setDisplayLoading(false);
+  }
+}
+
+toggleFilterBtn.addEventListener("click", () => {
+  const shouldOpen = filterPanel.hidden || filterPanel.style.display === "none";
+  filterPanel.hidden = !shouldOpen;
+  filterPanel.style.display = shouldOpen ? "block" : "none";
+  toggleFilterBtn.setAttribute("aria-expanded", String(shouldOpen));
+  toggleFilterBtn.classList.toggle("active", shouldOpen);
+  if (shouldOpen && filterProductIdInput) {
+    filterProductIdInput.focus();
+  }
+});
+
+displayItemsBtn.addEventListener("click", () => {
+  fetchDisplayProducts(1);
+});
+
+prevPageBtn.addEventListener("click", () => {
+  if (currentPage > 1) {
+    fetchDisplayProducts(currentPage - 1);
+  }
+});
+
+nextPageBtn.addEventListener("click", () => {
+  if (currentHasMore) {
+    fetchDisplayProducts(currentPage + 1);
+  }
+});
+
 filterForm.addEventListener("reset", () => {
   clearFilterStatus();
-  renderFilterResults([], DEFAULT_EMPTY_FILTER_MSG);
+  fetchDisplayProducts(1);
 });
 
 filterForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   clearFilterStatus();
+  paginationWrapper.hidden = true;
 
   const rawParams = {
     product_id: filterProductIdInput.value.trim(),
@@ -816,3 +995,6 @@ filterForm.addEventListener("submit", async (event) => {
     setFilterLoading(false);
   }
 });
+
+// Load page 1 of products when the Owner Dashboard opens
+fetchDisplayProducts(1);
